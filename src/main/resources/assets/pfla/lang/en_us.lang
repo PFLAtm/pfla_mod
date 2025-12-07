@@ -3,3 +3,4 @@ pflamod.config.checkbox_description=enable/disable the chat message when invento
 pflamod.config.send.option=send chat message
 pflamod.config.striking.option=striking message style
 pflamod.config.text_description=text to send
+pflamod.config.yt_description=YouTube Stream settings

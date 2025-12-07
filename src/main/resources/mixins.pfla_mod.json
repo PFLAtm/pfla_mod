@@ -1,0 +1,15 @@
+{
+    "required": true,
+    "minVersion": "0.5.3",
+    "package": "com.pfla.pfla_mod.mixin",
+    "refmap": "mixins.pfla_mod.refmap.json",
+    "mixins": [
+		"MixinCommandHandler"
+    ],
+	"client": [
+		"MixinCommandHandler"
+	],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}

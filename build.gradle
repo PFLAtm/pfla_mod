@@ -47,7 +47,7 @@ litemod.json {
 	displayName = modName
 	mcversion = mcVersion
 	description = "random additions for me :3."
-	// mixinConfigs += "mixins.${modId}.json".toString()
+	mixinConfigs += "mixins.${modId}.json".toString()
 	// mixinConfigs += "mixins.clientcommands.json".toString()
 }
 
@@ -62,12 +62,13 @@ runClient {
 }
 
 shadowJar {
+	from sourceSets.main.output
 	archiveName = modName
 	relocate 'com.google.gson', 'com.pfla.mod.shadow.com.google.gson'
 }
-
-jar.enabled = false
+build.dependsOn jar
 build.dependsOn shadowJar
+shadowJar.dependsOn classes
 
 
 tasks.withType(net.minecraftforge.gradle.user.TaskExtractAnnotations) {

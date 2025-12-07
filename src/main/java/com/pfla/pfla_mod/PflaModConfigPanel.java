@@ -17,7 +17,8 @@ import com.mumfrey.liteloader.core.LiteLoader;
  */
 public class PflaModConfigPanel extends AbstractConfigPanel {
 	// Preserve references to the text field handles so we can read the values
-	private ConfigTextField txtString;
+	private ConfigTextField invFullString;
+	private ConfigTextField ytStreamId;
 
 	/*
 	 * (non-Javadoc)
@@ -64,8 +65,12 @@ public class PflaModConfigPanel extends AbstractConfigPanel {
 				}).checked = PflaModConfigPanel.mod.getStriking();
 
 		this.addLabel(1, 0, 0, 200, 10, 0xFFFFFF, I18n.format("pflamod.config.text_description"));
-		this.txtString = this.addTextField(2, 0, 15, 200, 20).setMaxLength(255);
-		this.txtString.setText(PflaModConfigPanel.mod.getMessage());
+		this.invFullString = this.addTextField(2, 0, 15, 200, 20).setMaxLength(255);
+		this.addLabel(4, 0, 70, 200, 10, 0xFFFFF, I18n.format("pflamod.config.yt_description"));
+		this.ytStreamId = this.addTextField(5, 0, 85, 200, 20).setMaxLength(255);
+
+		this.invFullString.setText(PflaModConfigPanel.mod.getMessage());
+		this.ytStreamId.setText("YouTube Stream ID");
 	}
 
 	@Override
@@ -73,13 +78,21 @@ public class PflaModConfigPanel extends AbstractConfigPanel {
 		// This example applies the changes immediately, however you may wish to
 		// only save changes when the user clicks "save and close". In which
 		// case you should apply your changes here
-		String text = this.txtString.getText();
-		System.out.println(text);
+		String text = this.invFullString.getText();
+		// System.out.println(text);
 		if (text == null || text.trim().isEmpty()) {
 			PflaModConfigPanel.mod.setDefaultMessage();
 		} else {
-			PflaModConfigPanel.mod.setMessage(this.txtString.getText());
+			PflaModConfigPanel.mod.setMessage(this.invFullString.getText());
 		}
+
+		String yt_stream_id = this.ytStreamId.getText();
+
+		if (yt_stream_id != null && yt_stream_id != "YouTube Stream ID" && !yt_stream_id.trim().isEmpty()) {
+
+			PflaModConfigPanel.mod.setYtStreamID(this.ytStreamId.getText());
+		}
+
 		LiteLoader.getInstance().writeConfig(PflaModConfigPanel.mod);
 
 		// Code below shows how to read and handle the values out of the text

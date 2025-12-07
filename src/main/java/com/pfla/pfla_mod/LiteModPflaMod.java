@@ -4,29 +4,33 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.mumfrey.liteloader.Configurable;
 import com.mumfrey.liteloader.Tickable;
-import com.mumfrey.liteloader.core.LiteLoader;
 import com.mumfrey.liteloader.modconfig.ConfigPanel;
 import com.mumfrey.liteloader.modconfig.ConfigStrategy;
 import com.mumfrey.liteloader.modconfig.ExposableOptions;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.client.gui.chat.IChatListener;
+import net.minecraft.command.CommandHandler;
 import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.ITextComponent;
-import org.lwjgl.input.Keyboard;
 import com.mumfrey.liteloader.LiteMod;
-import net.minecraft.util.text.TextComponentBase;
+
+import net.minecraft.util.text.ChatType;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextFormatting;
 import java.io.File;
+import com.pfla.pfla_mod.YouTubeChatPoller;
 
 @ExposableOptions(strategy = ConfigStrategy.Versioned, filename = "pflamod.json")
 
-public class LiteModPflaMod implements Tickable, Configurable, LiteMod {
+public class LiteModPflaMod implements Tickable, Configurable {
 	/**
 	 * This is our instance of Clock which we will draw every tick
 	 */
 	// private Clock clock = new Clock(10, 10);
+	private Minecraft minecraft = Minecraft.getMinecraft();
+
 	private boolean msg_send = false;
+
 	/**
 	 * This is a keybinding that we will register with the game and use to
 	 * toggle the clock
@@ -46,6 +50,12 @@ public class LiteModPflaMod implements Tickable, Configurable, LiteMod {
 	@Expose
 	@SerializedName("Message")
 	private String message = "";
+
+	@Expose
+	@SerializedName("YT Stream ID")
+	private String yt_stream_id = "";
+
+	YouTubeChat ytChat = new YouTubeChat();
 
 	private String default_message = "inventory full";
 
@@ -75,6 +85,50 @@ public class LiteModPflaMod implements Tickable, Configurable, LiteMod {
 
 	void setStriking(boolean status) {
 		this.striking_display = status;
+	}
+
+	void setYtStreamID(String streamID) {
+		this.ytChat.setStreamId(streamID);
+		this.yt_stream_id = streamID;
+	}
+
+	// ytChatStuff
+	@Expose
+	@SerializedName("show YT chat messages")
+	private boolean showYtMsg = false;
+
+	private boolean activeYtThread = false;
+
+	void setShowYtMsg(boolean b) {
+		this.showYtMsg = b;
+	}
+
+	boolean getShowYtMsg() {
+		return this.showYtMsg;
+	}
+
+	private YouTubeChatPoller ytPoller;
+	private Thread ytThread;
+
+	void setActiveYtThread(boolean b) {
+		this.activeYtThread = b;
+		if (this.activeYtThread) {
+			if (this.ytPoller == null) {
+				this.ytPoller = new YouTubeChatPoller();
+				this.ytThread = new Thread(this.ytPoller, "yt chat poller");
+				this.ytThread.start();
+			}
+		} else {
+			if (this.ytPoller != null) {
+				this.ytPoller.stop();
+				this.ytPoller = null;
+				this.ytThread = null;
+			}
+		}
+	}
+
+	boolean getActiveYtThread() {
+		return this.activeYtThread;
 	}
 
 	/**
@@ -125,7 +179,6 @@ public class LiteModPflaMod implements Tickable, Configurable, LiteMod {
 		// The key binding declared above won't do anything unless we register
 		// it, LiteLoader's Input manager provides a convenience method for this
 		// LiteLoader.getInput().registerKeyBinding(LiteModPflaMod.clockKeyBinding);
-		GsonTest.test();
 	}
 
 	/**
@@ -160,8 +213,8 @@ public class LiteModPflaMod implements Tickable, Configurable, LiteMod {
 				this.msg_send = false;
 			}
 		}
-
 		// Render the clock
 		// this.clock.render(minecraft);
 	}
+
 }
