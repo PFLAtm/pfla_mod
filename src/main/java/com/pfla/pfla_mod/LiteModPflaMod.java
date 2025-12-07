@@ -27,6 +27,7 @@ public class LiteModPflaMod implements Tickable, Configurable {
 	 * This is our instance of Clock which we will draw every tick
 	 */
 	// private Clock clock = new Clock(10, 10);
+	private static LiteModPflaMod instance;
 	private Minecraft minecraft = Minecraft.getMinecraft();
 
 	private boolean msg_send = false;
@@ -92,6 +93,10 @@ public class LiteModPflaMod implements Tickable, Configurable {
 		this.yt_stream_id = streamID;
 	}
 
+	public static LiteModPflaMod getInstance() {
+		return instance;
+	}
+
 	// ytChatStuff
 	@Expose
 	@SerializedName("show YT chat messages")
@@ -138,6 +143,7 @@ public class LiteModPflaMod implements Tickable, Configurable {
 	 * checking prior to initialisation
 	 */
 	public LiteModPflaMod() {
+		instance = this;
 	}
 
 	/**
