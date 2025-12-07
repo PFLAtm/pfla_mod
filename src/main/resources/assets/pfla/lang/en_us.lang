@@ -1,0 +1,5 @@
+pflamod.config.title=PFLAs Mod Configuration
+pflamod.config.checkbox_description=enable/disable the chat message when inventory is full
+pflamod.config.send.option=send chat message
+pflamod.config.striking.option=striking message style
+pflamod.config.text_description=text to send

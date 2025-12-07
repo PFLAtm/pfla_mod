@@ -1,0 +1,75 @@
+buildscript {
+	repositories {
+		mavenCentral()
+		maven { url = "https://maven.minecraftforge.net" }
+		maven { url = "https://repo.spongepowered.org/repository/maven-public" }
+		jcenter()
+	}
+	dependencies {
+		classpath "net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT"
+		classpath 'com.github.jengelman.gradle.plugins:shadow:2.0.4'
+		// classpath "org.spongepowered:mixingradle:0.6-SNAPSHOT"
+	}
+}
+apply plugin: 'java'
+apply plugin: "net.minecraftforge.gradle.liteloader"
+apply plugin: 'com.github.johnrengelman.shadow'
+dependencies {
+	compile 'com.google.code.gson:gson:2.10.1'
+
+}
+// apply plugin: "org.spongepowered.mixin"
+
+version = "1.1.0"
+def mcVersion = "1.12.2"
+def modName = "pfla_mod".toString()
+def modId = modName.toLowerCase()
+group = "com.pfla.$modId"
+
+minecraft {
+	version = mcVersion
+	mappings = "stable_39"
+	runDir = "run"
+	makeObfSourceJar = false
+
+	replace "@VERSION@", project.version
+	replace "@NAME@", modName
+}
+
+// mixin {
+// 	defaultObfuscationEnv notch
+// 	add sourceSets.main, "mixins.${modId}.refmap.json"
+// }
+
+litemod.json {
+	author = "pfla".toString()
+	name = modName
+	displayName = modName
+	mcversion = mcVersion
+	description = "random additions for me :3."
+	// mixinConfigs += "mixins.${modId}.json".toString()
+	// mixinConfigs += "mixins.clientcommands.json".toString()
+}
+
+jar {
+	classifier = ""
+	baseName = "$modName-$mcVersion"
+	from litemod.outputs
+}
+
+runClient {
+	// jvmArgs "-Dmixin.debug=true"
+}
+
+shadowJar {
+	archiveName = modName
+	relocate 'com.google.gson', 'com.pfla.mod.shadow.com.google.gson'
+}
+
+jar.enabled = false
+build.dependsOn shadowJar
+
+
+tasks.withType(net.minecraftforge.gradle.user.TaskExtractAnnotations) {
+    enabled = false
+}
