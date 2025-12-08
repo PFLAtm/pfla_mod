@@ -4,3 +4,5 @@ pflamod.config.send.option=send chat message
 pflamod.config.striking.option=striking message style
 pflamod.config.text_description=text to send
 pflamod.config.yt_description=YouTube Stream settings
+pflamod.config.selfhostedYggdrasil_description=Selfhosted Yggdrasil Session Service Config
+pflamod.config.yggdrasil.option=enable Selfhosted Yggdrasil config

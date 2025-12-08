@@ -146,6 +146,31 @@ public class LiteModPflaMod implements Tickable, Configurable {
 		return this.activeYtThread;
 	}
 
+	// selfhosted Yggdrasil stuff
+	@Expose
+	@SerializedName("selfhosted Yggdrasil enabled")
+	private boolean selfhostedYggdrasil = false;
+
+	@Expose
+	@SerializedName("selfhosted Yggdrasil key path")
+	private String selfhostedYggdrasilKeyPath = "";
+
+	void setSelfhostedYggdrasil(boolean b) {
+		this.selfhostedYggdrasil = b;
+	}
+
+	public boolean getSelfhostedYggdrasil() {
+		return this.selfhostedYggdrasil;
+	}
+
+	void setSelfhostedYggdrasilKeyPath(String s) {
+		this.selfhostedYggdrasilKeyPath = s;
+	}
+
+	public String getSelfhostedYggdrasilKeyPath() {
+		return this.selfhostedYggdrasilKeyPath;
+	}
+
 	/**
 	 * Default constructor. All LiteMods must have a default constructor. In
 	 * general you should do very little in the mod constructor EXCEPT for

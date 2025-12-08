@@ -4,10 +4,13 @@
     "package": "com.pfla.pfla_mod.mixin",
     "refmap": "mixins.pfla_mod.refmap.json",
     "mixins": [
-		"MixinCommandHandler"
+		"MixinCommandHandler",
+		"MixinYggdrasilMinecraftSessionService"
+
     ],
 	"client": [
-		"MixinCommandHandler"
+		"MixinCommandHandler",
+		"MixinYggdrasilMinecraftSessionService"
 	],
     "injectors": {
         "defaultRequire": 1

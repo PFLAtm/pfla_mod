@@ -2,4 +2,14 @@
 
 ## Features 
 - send a message in chat when Inventory is full
+- connect to YouTube live chat and forward messages to ingame chat (for more info see below)
+- option for custom authstring parameter to use with selfhosted Yggdrasil Session Server (Thanks to RobiTobi <3)
+
+### Youtube chat integration
+- put google api key in pfla_mod.config in liteloader config dir
+- put channel id in ingame config field
+- use /yt command to toggle functionality
+    - /yt shows help and status information
+    - /yt on/off starts/stops the message poller
+    - /yt show toggles visibility of messages
 

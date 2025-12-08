@@ -19,6 +19,7 @@ public class PflaModConfigPanel extends AbstractConfigPanel {
 	// Preserve references to the text field handles so we can read the values
 	private ConfigTextField invFullString;
 	private ConfigTextField ytChannelId;
+	private ConfigTextField selfhostedYggdrasilKeyPath;
 
 	/*
 	 * (non-Javadoc)
@@ -42,11 +43,12 @@ public class PflaModConfigPanel extends AbstractConfigPanel {
 	@Override
 	protected void addOptions(ConfigPanelHost host) {
 		this.mod = host.<LiteModPflaMod>getMod();
-
+		this.addLabel(0, 0, 0, 200, 10, 0xFFFFFF, I18n.format("pflamod.config.text_description"));
+		this.invFullString = this.addTextField(1, 0, 15, 200, 20).setMaxLength(255);
 		// this.addLabel(1, 0, 0, 200, 32, 0xFFFF55,
 		// I18n.format("pflamod.config.checkbox_description"));
 		// TODO make box for bold and red
-		this.addControl(new GuiCheckbox(0, 0, 40, I18n.format("pflamod.config.send.option")),
+		this.addControl(new GuiCheckbox(2, 0, 40, I18n.format("pflamod.config.send.option")),
 				new ConfigOptionListener<GuiCheckbox>() {
 					@Override
 					public void actionPerformed(GuiCheckbox control) {
@@ -64,13 +66,23 @@ public class PflaModConfigPanel extends AbstractConfigPanel {
 					}
 				}).checked = PflaModConfigPanel.mod.getStriking();
 
-		this.addLabel(1, 0, 0, 200, 10, 0xFFFFFF, I18n.format("pflamod.config.text_description"));
-		this.invFullString = this.addTextField(2, 0, 15, 200, 20).setMaxLength(255);
-		this.addLabel(4, 0, 70, 200, 10, 0xFFFFFF, I18n.format("pflamod.config.yt_description"));
-		this.ytChannelId = this.addTextField(5, 0, 85, 200, 20).setMaxLength(255);
+		this.addLabel(4, 0, 80, 200, 10, 0xFFFFFF, I18n.format("pflamod.config.yt_description"));
+		this.ytChannelId = this.addTextField(5, 0, 95, 200, 20).setMaxLength(255);
+		this.addLabel(6, 0, 125, 200, 10, 0xFFFFFF,
+				I18n.format("pflamod.config.selfhostedYggdrasil_description"));
+		this.addControl(new GuiCheckbox(7, 0, 140, I18n.format("pflamod.config.yggdrasil.option")),
+				new ConfigOptionListener<GuiCheckbox>() {
+					@Override
+					public void actionPerformed(GuiCheckbox control) {
+						control.checked = !control.checked;
+						PflaModConfigPanel.mod.setSelfhostedYggdrasil(control.checked);
+					}
+				}).checked = PflaModConfigPanel.mod.getSelfhostedYggdrasil();
+		this.selfhostedYggdrasilKeyPath = this.addTextField(8, 0, 155, 200, 20).setMaxLength(255);
 
 		this.invFullString.setText(PflaModConfigPanel.mod.getMessage());
 		this.ytChannelId.setText("YouTube Channel ID");
+		this.selfhostedYggdrasilKeyPath.setText("Path to Yggdrasil Key");
 	}
 
 	@Override
@@ -91,6 +103,13 @@ public class PflaModConfigPanel extends AbstractConfigPanel {
 		if (yt_stream_id != null && yt_stream_id != "YouTube Channel ID" && !yt_stream_id.trim().isEmpty()) {
 
 			PflaModConfigPanel.mod.setYtChannelID(this.ytChannelId.getText());
+		}
+
+		String yggdrasilKeyPath = this.selfhostedYggdrasilKeyPath.getText();
+
+		if (yggdrasilKeyPath != null && yggdrasilKeyPath != "Path to Yggdrasil Key"
+				&& !yggdrasilKeyPath.trim().isEmpty()) {
+			PflaModConfigPanel.mod.setSelfhostedYggdrasilKeyPath(this.selfhostedYggdrasilKeyPath.getText());
 		}
 
 		LiteLoader.getInstance().writeConfig(PflaModConfigPanel.mod);
