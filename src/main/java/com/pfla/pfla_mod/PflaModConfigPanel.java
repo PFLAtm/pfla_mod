@@ -18,7 +18,7 @@ import com.mumfrey.liteloader.core.LiteLoader;
 public class PflaModConfigPanel extends AbstractConfigPanel {
 	// Preserve references to the text field handles so we can read the values
 	private ConfigTextField invFullString;
-	private ConfigTextField ytStreamId;
+	private ConfigTextField ytChannelId;
 
 	/*
 	 * (non-Javadoc)
@@ -66,11 +66,11 @@ public class PflaModConfigPanel extends AbstractConfigPanel {
 
 		this.addLabel(1, 0, 0, 200, 10, 0xFFFFFF, I18n.format("pflamod.config.text_description"));
 		this.invFullString = this.addTextField(2, 0, 15, 200, 20).setMaxLength(255);
-		this.addLabel(4, 0, 70, 200, 10, 0xFFFFF, I18n.format("pflamod.config.yt_description"));
-		this.ytStreamId = this.addTextField(5, 0, 85, 200, 20).setMaxLength(255);
+		this.addLabel(4, 0, 70, 200, 10, 0xFFFFFF, I18n.format("pflamod.config.yt_description"));
+		this.ytChannelId = this.addTextField(5, 0, 85, 200, 20).setMaxLength(255);
 
 		this.invFullString.setText(PflaModConfigPanel.mod.getMessage());
-		this.ytStreamId.setText("YouTube Stream ID");
+		this.ytChannelId.setText("YouTube Channel ID");
 	}
 
 	@Override
@@ -86,11 +86,11 @@ public class PflaModConfigPanel extends AbstractConfigPanel {
 			PflaModConfigPanel.mod.setMessage(this.invFullString.getText());
 		}
 
-		String yt_stream_id = this.ytStreamId.getText();
+		String yt_stream_id = this.ytChannelId.getText();
 
-		if (yt_stream_id != null && yt_stream_id != "YouTube Stream ID" && !yt_stream_id.trim().isEmpty()) {
+		if (yt_stream_id != null && yt_stream_id != "YouTube Channel ID" && !yt_stream_id.trim().isEmpty()) {
 
-			PflaModConfigPanel.mod.setYtStreamID(this.ytStreamId.getText());
+			PflaModConfigPanel.mod.setYtChannelID(this.ytChannelId.getText());
 		}
 
 		LiteLoader.getInstance().writeConfig(PflaModConfigPanel.mod);

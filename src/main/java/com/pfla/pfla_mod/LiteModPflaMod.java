@@ -4,6 +4,7 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.mumfrey.liteloader.Configurable;
 import com.mumfrey.liteloader.Tickable;
+import com.mumfrey.liteloader.core.LiteLoader;
 import com.mumfrey.liteloader.modconfig.ConfigPanel;
 import com.mumfrey.liteloader.modconfig.ConfigStrategy;
 import com.mumfrey.liteloader.modconfig.ExposableOptions;
@@ -53,8 +54,8 @@ public class LiteModPflaMod implements Tickable, Configurable {
 	private String message = "";
 
 	@Expose
-	@SerializedName("YT Stream ID")
-	private String yt_stream_id = "";
+	@SerializedName("YT Channel ID")
+	private String yt_channel_id = "";
 
 	YouTubeChat ytChat = new YouTubeChat();
 
@@ -88,9 +89,12 @@ public class LiteModPflaMod implements Tickable, Configurable {
 		this.striking_display = status;
 	}
 
-	void setYtStreamID(String streamID) {
-		this.ytChat.setStreamId(streamID);
-		this.yt_stream_id = streamID;
+	void setYtChannelID(String channelID) {
+		this.yt_channel_id = channelID;
+	}
+
+	String getYtChannelID() {
+		return this.yt_channel_id;
 	}
 
 	public static LiteModPflaMod getInstance() {
@@ -106,6 +110,7 @@ public class LiteModPflaMod implements Tickable, Configurable {
 
 	void setShowYtMsg(boolean b) {
 		this.showYtMsg = b;
+		LiteLoader.getInstance().writeConfig(getInstance());
 	}
 
 	boolean getShowYtMsg() {
@@ -133,6 +138,11 @@ public class LiteModPflaMod implements Tickable, Configurable {
 	}
 
 	boolean getActiveYtThread() {
+		if (this.ytThread == null) {
+			this.activeYtThread = false;
+		} else {
+			this.activeYtThread = true;
+		}
 		return this.activeYtThread;
 	}
 

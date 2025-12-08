@@ -1,5 +1,6 @@
 package com.pfla.pfla_mod;
 
+import java.awt.TextComponent;
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -21,13 +22,29 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mumfrey.liteloader.core.LiteLoader;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextFormatting;
+
 public class YouTubeChat {
 
 	String api_key;
+	String channelID;
 	String streamID;
-	String liveChatId;
+	String liveChatID;
+	String nextPageToken;
+	Gson gson;
+	LiteModPflaMod mod;
+	Minecraft minecraft = Minecraft.getMinecraft();
 
-	public void authenticate() {
+	public YouTubeChat() {
+		this.nextPageToken = null;
+		this.gson = new Gson();
+		this.mod = LiteModPflaMod.getInstance();
+	}
+
+	public int authenticate() {
+		System.out.println("OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO:" + this.channelID);
 		File configFolder = new File(LiteLoader.getInstance().getConfigFolder(), "pfla_mod");
 		if (!configFolder.exists()) {
 			configFolder.mkdirs();
@@ -40,6 +57,9 @@ public class YouTubeChat {
 				Files.write(apiKeyConfig.toPath(), "APIKEY HERE".getBytes(StandardCharsets.UTF_8));
 			} catch (IOException e) {
 				e.printStackTrace();
+				minecraft.player.sendMessage(new TextComponentString(TextFormatting.RED
+						+ "yt thread crashed in auth phase\n" + TextFormatting.RED
+						+ "check logs lazy ass"));
 			}
 		}
 
@@ -51,32 +71,27 @@ public class YouTubeChat {
 			}
 		} catch (IOException e) {
 			e.printStackTrace();
+			minecraft.player.sendMessage(new TextComponentString(TextFormatting.RED
+					+ "yt thread crashed in auth phase\n" + TextFormatting.RED
+					+ "check logs lazy ass"));
+			return 1;
 		}
-		this.getLiveChatID();
+		this.channelID = mod.getYtChannelID();
+		return this.getStreamID() + this.getLiveChatID();
 	}
 
-	public void setStreamId(String new_id) {
-		this.streamID = new_id;
-	}
-
-	public void getLiveChatID() {
+	public int getStreamID() {
 		URL url;
 		HttpURLConnection con;
-		Map<String, String> parameters = new HashMap<>();
 		StringBuffer content;
-		parameters.put("part", "liveStreamingDetails");
-		parameters.put("id", this.streamID);
-		parameters.put("key", this.api_key);
+
 		try {
-			url = new URL("https://www.googleapis.com/youtube/v3/videos?");
+			url = new URL("https://www.googleapis.com/youtube/v3/search?part=snippet&channelId="
+					+ this.channelID + "&type=video&eventType=live&key=" + this.api_key);
 			con = (HttpURLConnection) url.openConnection();
 			con.setRequestMethod("GET");
-
-			con.setDoOutput(true);
-			DataOutputStream out = new DataOutputStream(con.getOutputStream());
-			out.writeBytes(Utilities.getStringParams(parameters));
-			out.flush();
-			out.close();
+			con.setRequestProperty("User-Agent",
+					"Mozilla/5.0 (X11; Linux x86_64; rv:118.0) Gecko/20100101 Firefox/118.0");
 
 			int status = con.getResponseCode();
 			System.out.println("status:" + status);
@@ -91,19 +106,108 @@ public class YouTubeChat {
 
 		} catch (IOException e) {
 			e.printStackTrace();
-			return;
+			minecraft.player.sendMessage(new TextComponentString(TextFormatting.RED
+					+ "yt thread crashed in getStreamId phase\n" + TextFormatting.RED
+					+ "check logs lazy ass"));
+			mod.setActiveYtThread(false);
+			return 1;
 
 		}
-		Gson gson = new Gson();
-		JsonObject liveChatIdObj = gson.fromJson(content.toString(), JsonObject.class);
+		JsonObject searchObject = this.gson.fromJson(content.toString(), JsonObject.class);
+		JsonArray itemArray = searchObject.getAsJsonArray("items");
+		if (itemArray.size() == 0) {
+			System.out.println("no Streams active");
+
+			return 0;
+		}
+		this.streamID = itemArray.get(0).getAsJsonObject().getAsJsonObject("id").get("videoId").getAsString();
+		return 0;
+	}
+
+	public int getLiveChatID() {
+		URL url;
+		HttpURLConnection con;
+		StringBuffer content;
+
+		try {
+			// url = new URL("https://www.googleapis.com/youtube/v3/videos");
+			url = new URL("https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id="
+					+ this.streamID + "&key="
+					+ this.api_key);
+			con = (HttpURLConnection) url.openConnection();
+			con.setRequestMethod("GET");
+			con.setRequestProperty("User-Agent",
+					"Mozilla/5.0 (X11; Linux x86_64; rv:118.0) Gecko/20100101 Firefox/118.0");
+
+			int status = con.getResponseCode();
+			System.out.println("status:" + status);
+
+			BufferedReader in = new BufferedReader(new InputStreamReader(con.getInputStream()));
+			String inputLine;
+			content = new StringBuffer();
+			while ((inputLine = in.readLine()) != null) {
+				content.append(inputLine);
+			}
+			in.close();
+
+		} catch (IOException e) {
+			e.printStackTrace();
+			minecraft.player.sendMessage(new TextComponentString(TextFormatting.RED
+					+ "yt thread crashed in getLiveChatId phase (prob wrong channel id)\n"
+					+ TextFormatting.RED
+					+ "check logs lazy ass"));
+			mod.setActiveYtThread(false);
+			return 1;
+
+		}
+		JsonObject liveChatIdObj = this.gson.fromJson(content.toString(), JsonObject.class);
 		JsonArray items = liveChatIdObj.getAsJsonArray("items");
 		if (items.size() == 0) {
 			System.out.println("no streams found");
-			return;
+
+			return 0;
 		}
 
-		this.liveChatId = items.get(0).getAsJsonObject().getAsJsonObject("liveStreamingDetails")
+		this.liveChatID = items.get(0).getAsJsonObject().getAsJsonObject("liveStreamingDetails")
 				.get("activeLiveChatId").getAsString();
+		return 0;
+
+	}
+
+	public LiveChatResponse getNextMessages() {
+		URL url;
+		HttpURLConnection con;
+		StringBuffer content;
+		try {
+			url = new URL("https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId="
+					+ this.liveChatID + "&part=snippet,authorDetails&key=" + this.api_key
+					+ (this.nextPageToken != null ? ("&pageToken=" + this.nextPageToken) : ""));
+			con = (HttpURLConnection) url.openConnection();
+			con.setRequestMethod("GET");
+
+			int status = con.getResponseCode();
+			System.out.println("status:" + status);
+
+			BufferedReader in = new BufferedReader(new InputStreamReader(con.getInputStream()));
+			String inputLine;
+			content = new StringBuffer();
+			while ((inputLine = in.readLine()) != null) {
+				content.append(inputLine);
+			}
+			in.close();
+
+		} catch (IOException e) {
+			e.printStackTrace();
+			mod.setActiveYtThread(false);
+			minecraft.player.sendMessage(new TextComponentString(TextFormatting.RED
+					+ "yt thread crashed in getNextMessage phase\n" + TextFormatting.RED
+					+ "check logs lazy ass"));
+			return null;
+
+		}
+		LiveChatResponse response = this.gson.fromJson(content.toString(), LiveChatResponse.class);
+		this.nextPageToken = response.nextPageToken;
+		return response;
 
 	}
 
