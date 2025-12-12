@@ -113,7 +113,6 @@ public class PflaModConfigPanel extends AbstractConfigPanel {
 		}
 
 		LiteLoader.getInstance().writeConfig(PflaModConfigPanel.mod);
-
 		// Code below shows how to read and handle the values out of the text
 		// fields, what you do with the values is up to you.
 

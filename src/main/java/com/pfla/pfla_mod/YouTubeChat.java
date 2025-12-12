@@ -44,7 +44,6 @@ public class YouTubeChat {
 	}
 
 	public int authenticate() {
-		System.out.println("OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO:" + this.channelID);
 		File configFolder = new File(LiteLoader.getInstance().getConfigFolder(), "pfla_mod");
 		if (!configFolder.exists()) {
 			configFolder.mkdirs();

@@ -155,7 +155,7 @@ public class LiteModPflaMod implements Tickable, Configurable {
 	@SerializedName("selfhosted Yggdrasil key path")
 	private String selfhostedYggdrasilKeyPath = "";
 
-	void setSelfhostedYggdrasil(boolean b) {
+	public void setSelfhostedYggdrasil(boolean b) {
 		this.selfhostedYggdrasil = b;
 	}
 
@@ -163,7 +163,7 @@ public class LiteModPflaMod implements Tickable, Configurable {
 		return this.selfhostedYggdrasil;
 	}
 
-	void setSelfhostedYggdrasilKeyPath(String s) {
+	public void setSelfhostedYggdrasilKeyPath(String s) {
 		this.selfhostedYggdrasilKeyPath = s;
 	}
 

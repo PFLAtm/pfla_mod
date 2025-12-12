@@ -33,8 +33,6 @@ import com.pfla.pfla_mod.*;
 @Mixin(value = YggdrasilMinecraftSessionService.class, remap = false)
 public abstract class MixinYggdrasilMinecraftSessionService {
 
-	LiteModPflaMod mod = LiteModPflaMod.getInstance();
-
 	@Shadow
 	public YggdrasilAuthenticationService getAuthenticationService() {
 		return null;
@@ -55,11 +53,13 @@ public abstract class MixinYggdrasilMinecraftSessionService {
 	@Inject(method = "joinServer", at = @At(value = "HEAD", target = "Lcom/mojang/authlib/yggdrasil/request/JoinMinecraftServerRequest;<init>()V"), cancellable = true)
 	private void selfhostedYggdrasil(GameProfile profile, String authenticationToken, String serverId,
 			CallbackInfo ci) throws AuthenticationException, IOException {
+		LiteModPflaMod mod = LiteModPflaMod.getInstance();
 		if (mod.getSelfhostedYggdrasil()) {
 			SelfhostedYggdrasilRequest request = new SelfhostedYggdrasilRequest();
 			request.accessToken = authenticationToken;
 			request.selectedProfile = profile.getId();
 			request.serverId = serverId;
+			System.out.println("hi");
 			String authString = mod.getSelfhostedYggdrasilKeyPath();
 			if (!mod.getSelfhostedYggdrasilKeyPath().isEmpty()) {
 				File f = new File(mod.getSelfhostedYggdrasilKeyPath().replace("~",
@@ -77,7 +77,16 @@ public abstract class MixinYggdrasilMinecraftSessionService {
 
 			}
 			request.authString = authString;
-			makeRequest(JOIN_URL, request, Response.class);
+			System.out.println("-----uuid-----\n"
+					+ request.selectedProfile + "\n--------------");
+			System.out.println("shit:" + request.accessToken);
+			try {
+				makeRequest(JOIN_URL, request, Response.class);
+
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			System.out.println("done");
 			ci.cancel();
 		}
 

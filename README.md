@@ -13,3 +13,7 @@
     - /yt on/off starts/stops the message poller
     - /yt show toggles visibility of messages
 
+### Selfhosted Yggdrasil integration
+- set up your own Yggdrasil Server [instructions](github.com/Robitobi01/SelfhostedYggdrasil/blob/master/README.md)
+- put the authstring in the text box 
+- enable it using the check mark
