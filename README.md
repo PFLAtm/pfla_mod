@@ -17,3 +17,4 @@
 - set up your own Yggdrasil Server [instructions](github.com/Robitobi01/SelfhostedYggdrasil/blob/master/README.md)
 - put the authstring in the text box 
 - enable it using the check mark
+- Mixin to inject authstring is 99% borrowed from [cuteless mod](https://github.com/Nessiesson/CutelessMod)
